@@ -4,25 +4,18 @@
 #include <algorithm>
 #include <sstream>
 
-#include "array/arr.h"
-#include "doubly_list/doubly_list.h"
-#include "link_list/list.h"
-#include "queue/queue.h"
-#include "stack/stack.h"
-#include "tree/tree.h"
+
+
+#include "arr.h"
+#include "doubly_list.h"
+#include "list.h"
+#include "queue.h"
+#include "stack.h"
+#include "tree.h"
+
 
 using namespace std;
 
-// --- Global Data Structures ---
-MyArr arr;
-MyList slist;
-DList dlist;
-Queue queue;
-Stack stack;
-CompleteBinaryTree tree;
-
-
-// --- Data Save Functions (unchanged) ---
 void saveData(const MyArr& arr)
 {
     ofstream file("array.txt");
@@ -30,7 +23,6 @@ void saveData(const MyArr& arr)
     {
         file << arr.data[i] << endl;
     }
-    cout << "Массив сохранен в array.txt" << endl;
 }
 
 void saveData(const MyList& list)
@@ -40,7 +32,6 @@ void saveData(const MyList& list)
     {
         file << curr ->value << endl;
     }
-    cout << "Односвязный список сохранен в slist.txt" << endl;
 }
 void saveData(const DList& list)
 {
@@ -49,7 +40,6 @@ void saveData(const DList& list)
     {
         file << curr ->value << endl;
     }
-    cout << "Двусвязный список сохранен в dlist.txt" << endl;
 }
 
 void saveData(const Queue& q)
@@ -59,7 +49,6 @@ void saveData(const Queue& q)
     {
         file << curr->data << endl;
     }
-    cout << "Очередь сохранена в queue.txt" << endl;
 }
 
 void saveData(const Stack& stack)
@@ -69,30 +58,33 @@ void saveData(const Stack& stack)
     {
         file << curr->value << endl;
     }
-    cout << "Стек сохранен в stack.txt" << endl;
 }
 
-void saveData(const CompleteBinaryTree& tree)
+void saveTreeNodes(TreeNode* node, ofstream& file) {
+    if (!node) return;
+    file << node->data << endl;
+    saveTreeNodes(node->left, file);
+    saveTreeNodes(node->right, file);
+}
+
+void saveData(const CompleteBinaryTree* tree)
 {
     ofstream file("tree.txt");
-    for(int i=0; i < tree.size; i++)
-    {
-        file << tree.arr[i] << endl;
+    if (tree) {
+        saveTreeNodes(tree->root, file);
     }
-    cout << "Дерево сохранено в tree.txt" << endl;
 }
 
-
-// --- Data Load Functions (unchanged) ---
 void loadData(MyArr& arr)
 {
-    ifstream file("arr.txt");
+    ifstream file("array.txt");
     string val;
     while(file >> val)
     {
         addEnd(arr,val);
     }
 }
+
 void loadData(MyList& list)
 {
     ifstream file ("slist.txt");
@@ -127,301 +119,81 @@ void loadData(Stack& stack) {
     ifstream file("stack.txt");
     string val;
     string full_content;
-    while(getline(file, val)) { 
-        full_content = val + "\n" + full_content; 
+    while(getline(file, val)) {
+        full_content = val + "\n" + full_content;
     }
     stringstream ss(full_content);
     while(getline(ss, val)) {
         if (!val.empty()) {
-           push(stack, val); 
+           push(stack, val);
         }
     }
 }
 
-void loadData(CompleteBinaryTree& tree)
+void loadData(CompleteBinaryTree* tree)
 {
     ifstream file("tree.txt");
-    string val;
+    int val;
     while(file >> val)
     {
-        insert(tree, val);
+        insertCBT(tree, val);
     }
 }
 
-// --- Menu Functions ---
-
-void arrayMenu() {
-    int choice, index;
-    string value;
-
-    while (true) {
-        cout << "\n=== МЕНЮ: МАССИВ ===\n"
-             << "1. Добавить в конец\n"
-             << "2. Добавить по индексу\n"
-             << "3. Удалить по индексу\n"
-             << "4. Получить по индексу\n"
-             << "5. Заменить по индексу\n"
-             << "6. Узнать длину\n"
-             << "7. Показать массив\n"
-             << "8. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Строка для добавления: ";
-                cin >> value;
-                addEnd(arr, value);
-                break;
-            case 2:
-                cout << "Индекс: "; cin >> index;
-                cout << "Строка: "; cin >> value;
-                addAt(arr, index, value);
-                break;
-            case 3:
-                cout << "Индекс: "; cin >> index;
-                delAt(arr, index);
-                break;
-            case 4:
-                cout << "Индекс: "; cin >> index;
-                getAt(arr, index);
-                break;
-            case 5:
-                cout << "Индекс: "; cin >> index;
-                cout << "Новая строка: "; cin >> value;
-                repArr(arr, index, value);
-                break;
-            case 6:
-                cout << "Длина массива: " << lenArr(arr) << endl;
-                break;
-            case 7:
-                readArray(arr);
-                break;
-            case 8:
-                saveData(arr);
-                break;
-            case 0:
-                return;
-            default:
-                cout << "Неверный выбор!\n";
-        }
-    }
-}
-
-void singlyListMenu() {
-    int choice;
-    string value;
-
-    while (true) {
-        cout << "\n=== МЕНЮ: ОДНОСВЯЗНЫЙ СПИСОК ===\n"
-             << "1. Добавить в начало\n"
-             << "2. Добавить в конец\n"
-             << "3. Добавить после значения\n"
-             << "4. Добавить до значения\n"
-             << "5. Удалить первый элемент\n"
-             << "6. Удалить последний элемент\n"
-             << "7. Удалить по значению\n"
-             << "8. Найти по значению\n"
-             << "9. Показать список\n"
-             << "10. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1: addHead(slist); break;
-            case 2:
-                cout << "Строка: "; cin >> value;
-                addTail(slist, value);
-                break;
-            case 3: addAfter(slist); break;
-            case 4: addBefore(slist); break;
-            case 5: delHead(slist); break;
-            case 6: delTail(slist); break;
-            case 7:
-                cout << "Строка для удаления: "; cin >> value;
-                delByValue(slist, value);
-                break;
-            case 8:
-                cout << "Строка для поиска: "; cin >> value;
-                findValue(slist, value);
-                break;
-            case 9: readForward(slist); break;
-            case 10: saveData(slist); break;
-            case 0: return;
-            default: cout << "Неверный выбор!\n";
-        }
-    }
-}
-
-void doublyListMenu() {
-    int choice;
-    string value;
-
-    while (true) {
-        cout << "\n=== МЕНЮ: ДВУСВЯЗНЫЙ СПИСОК ===\n"
-             << "1. Добавить в начало\n"
-             << "2. Добавить в конец\n"
-             << "3. Добавить после значения\n"
-             << "4. Добавить до значения\n"
-             << "5. Удалить первый элемент\n"
-             << "6. Удалить последний элемент\n"
-             << "7. Удалить по значению\n"
-             << "8. Найти по значению\n"
-             << "9. Показать список\n"
-             << "10. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1: addHead(dlist); break;
-            case 2:
-                cout << "Строка: "; cin >> value;
-                addDTail(dlist, value);
-                break;
-            case 3: addAfter(dlist); break;
-            case 4: addBefore(dlist); break;
-            case 5: delHead(dlist); break;
-            case 6: delTail(dlist); break;
-            case 7:
-                cout << "Строка для удаления: "; cin >> value;
-                delByVal(dlist, value);
-                break;
-            case 8:
-                cout << "Строка для поиска: "; cin >> value;
-                if(findValue(dlist,value)) cout << "Элемент найден\n"; 
-                else cout << "Элемент не найден\n";
-                break;
-            case 9: readForward(dlist); break;
-            case 10: saveData(dlist); break;
-            case 0: return;
-            default: cout << "Неверный выбор!\n";
-        }
-    }
-}
-
-void queueMenu() {
-    int choice;
-    string value;
-
-    while (true) {
-        cout << "\n=== МЕНЮ: ОЧЕРЕДЬ ===\n"
-             << "1. Добавить в очередь\n"
-             << "2. Извлечь из очереди\n"
-             << "3. Прочитать первый элемент\n"
-             << "4. Показать очередь\n"
-             << "5. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Строка: "; cin >> value;
-                push(queue, value);
-                break;
-            case 2:
-                cout << "Удален элемент: " << pop(queue) << endl;
-                break;
-            case 3:
-                if(!isEmpty(queue)) cout << "Первый элемент: \"" << peek(queue) << "\"" << endl; 
-                else cout << "Очередь пуста\n";
-                break;
-            case 4: print(queue); break;
-            case 5: saveData(queue); break;
-            case 0: return;
-            default: cout << "Неверный выбор!\n";
-        }
-    }
-}
-
-void stackMenu() {
-    int choice;
-    string value;
-    
-    while (true) {
-        cout << "\n=== МЕНЮ: СТЕК ===\n"
-             << "1. Добавить в стек\n"
-             << "2. Извлечь из стека\n"
-             << "3. Прочитать верхний элемент\n"
-             << "4. Показать стек\n"
-             << "5. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Строка: "; cin >> value;
-                push(stack, value);
-                break;
-            case 2:
-                cout << "Удален элемент: \"" << pop(stack) << "\"" << endl;
-                break;
-            case 3:
-                if(stack.top) cout << "Верхний элемент: \"" << peek(stack) << "\"" << endl; 
-                else cout << "Стек пуст\n";
-                break;
-            case 4: readStack(stack); break;
-            case 5: saveData(stack); break;
-            case 0: return;
-            default: cout << "Неверный выбор!\n";
-        }
-    }
-}
-
-void treeMenu() {
-    int choice;
-    string value;
-
-    while (true) {
-        cout << "\nМЕНЮ: ДЕРЕВО\n"
-             << "1. Вставить в дерево\n"
-             << "2. Найти в дереве по значению\n"
-             << "3. Проверить, является ли дерево полным\n"
-             << "4. Показать дерево\n"
-             << "5. Сохранить в файл\n"
-             << "0. Назад\n"
-             << "> ";
-        cin >> choice;
-
-        switch (choice) {
-            case 1:
-                cout << "Строка: "; cin >> value;
-                insert(tree, value);
-                break;
-            case 2:
-                cout << "Строка для поиска: "; cin >> value;
-                {
-                    int result = search(tree, value);
-                    if (result != -1) cout << "Индекс элемента: " << result << endl;
-                    else cout << "Элемент не найден." << endl;
-                }
-                break;
-            case 3:
-                cout << "Проверка: дерево " << (isComplete(tree) ? "является" : "не является") << " полным.\n";
-                break;
-            case 4: print(tree); break;
-            case 5: saveData(tree); break;
-            case 0: return;
-            default: cout << "Неверный выбор!\n";
-        }
-    }
+void showComm() {
+    cout << "--- ОБЩИЕ КОМАНДЫ ---\n"
+         << "PRINT    - Показать содержимое структуры\n"
+         << "HELP     - Показать это сообщение\n"
+         << "EXIT     - Выйти из программы\n\n"
+         << "--- МАССИВ (M) ---\n"
+         << "M_PUSH_END   - Добавить в конец массива\n"
+         << "M_PUSH_AT    - Добавить по индексу\n"
+         << "M_DEL_AT     - Удалить по индексу\n"
+         << "M_GET_AT     - Получить по индексу\n"
+         << "M_REPLACE_AT - Заменить по индексу\n"
+         << "M_LENGTH     - Узнать длину массива\n\n"
+         << "--- СПИСКИ (F - односвязный, L - двусвязный) ---\n"
+         << "F_PUSH_HEAD / L_PUSH_HEAD - Добавить в начало\n"
+         << "F_PUSH_TAIL / L_PUSH_TAIL - Добавить в конец\n"
+         << "F_PUSH_AFTER / L_PUSH_AFTER - Добавить после значения\n"
+         << "F_PUSH_BEFORE / L_PUSH_BEFORE - Добавить до значения\n"
+         << "F_DEL_HEAD / L_DEL_HEAD - Удалить первый элемент\n"
+         << "F_DEL_TAIL / L_DEL_TAIL - Удалить последний элемент\n"
+         << "F_DEL_VAL / L_DEL_VAL - Удалить по значению\n"
+         << "F_GET_VAL / L_GET_VAL - Найти по значению\n\n"
+         << "--- ОЧЕРЕДЬ (Q) ---\n"
+         << "Q_PUSH   - Добавить в очередь\n"
+         << "Q_POP    - Извлечь из очереди\n"
+         << "Q_GET    - Прочитать первый элемент\n\n"
+         << "--- СТЕК (S) ---\n"
+         << "S_PUSH   - Добавить в стек\n"
+         << "S_POP    - Извлечь из стека\n"
+         << "S_GET    - Прочитать верхний элемент\n\n"
+         << "--- ДЕРЕВО (T) ---\n"
+         << "T_INSERT      - Вставить число в дерево \n"
+         << "T_SEARCH      - Найти число в дереве\n"
+         << "T_DEL         - Удалить число из дерева\n"
+         << "T_IS_COMPLETE - Проверить, является ли дерево полным\n"
+         << "T_ISEMPTY     - Проверить, пусто ли дерево\n"
+         << "T_CLEAR       - Очистить дерево\n"
+         << "VISUALIZE     - Визуализировать дерево\n"
+         << "-----------------------\n";
 }
 
 int main()
 {
     setlocale(LC_ALL, "Russian");
-    
-
+    MyArr arr;
     initArray(arr);
+    MyList slist;
     initList(slist);
+    DList dlist;
     initList(dlist);
+    Queue queue;
     init(queue);
+    Stack stack;
     initStack(stack);
-    init(tree, 8);
+    CompleteBinaryTree* tree = createCBT();
 
     loadData(arr);
     loadData(slist);
@@ -429,43 +201,229 @@ int main()
     loadData(queue);
     loadData(stack);
     loadData(tree);
-    cout << "Данные из файлов загружены." << endl;
 
-    int mainChoice;
+    cout << "Данные загружены. Введите 'HELP' для списка команд.\n";
+
+    string cmd;
     while (true) {
-        cout << "\n=== ГЛАВНОЕ МЕНЮ ===\n"
-             << "1. Массив\n"
-             << "2. Односвязный список\n"
-             << "3. Двусвязный список\n"
-             << "4. Стек\n"
-             << "5. Очередь\n"
-             << "6. Полное бинарное дерево\n"
-             << "0. Выход\n"
-             << "Выберите структуру данных: ";
-        cin >> mainChoice;
+        cout << "> ";
+        cin >> cmd;
+        transform(cmd.begin(), cmd.end(), cmd.begin(), ::toupper);
 
-        switch (mainChoice) {
-            case 1: arrayMenu(); break;
-            case 2: singlyListMenu(); break;
-            case 3: doublyListMenu(); break;
-            case 4: stackMenu(); break;
-            case 5: queueMenu(); break;
-            case 6: treeMenu(); break;
-            case 0:
-                cout << "Очистка памяти и выход..." << endl;
-                goto cleanup;
-            default:
-                cout << "Неверный выбор!" << endl;
+        if (cmd == "EXIT" || cmd == "BACK") break;
+        if (cmd == "HELP")
+        {
+            showComm();
+            continue;
+        }
+
+        string v, target;
+        int i, v_int;
+
+        if (cmd == "M_PUSH_END") {
+            cout << "Строка для добавления: ";
+            cin >> v;
+            addEnd(arr, v);
+            saveData(arr);
+        } else if (cmd == "M_PUSH_AT") {
+            cout << "Индекс: ";
+            cin >> i;
+            cout << "Строка: ";
+            cin >> v;
+            addAt(arr, i, v);
+            saveData(arr);
+        } else if (cmd == "M_DEL_AT") {
+            cout << "Индекс: ";
+            cin >> i;
+            delAt(arr, i);
+            saveData(arr);
+        } else if (cmd == "M_GET_AT") {
+            cout << "Индекс: ";
+            cin >> i;
+            getAt(arr, i);
+        } else if (cmd == "M_REPLACE_AT") {
+            cout << "Индекс: ";
+            cin >> i;
+            cout << "Новая строка: ";
+            cin >> v;
+            repArr(arr, i, v);
+            saveData(arr);
+        } else if (cmd == "M_LENGTH") {
+            cout << "Длина массива: " << lenArr(arr) << endl;
+        }
+
+        else if (cmd == "F_PUSH_HEAD") {
+            cout << "Строка: ";
+            cin >> v;
+            addHead(slist, v);
+            saveData(slist);
+        } else if (cmd == "F_PUSH_TAIL") {
+            cout << "Строка: ";
+            cin >> v;
+            addTail(slist, v);
+            saveData(slist);
+        } else if (cmd == "F_PUSH_AFTER") {
+            cout << "Значение, после которого добавить: ";
+            cin >> target;
+            cout << "Новая строка: ";
+            cin >> v;
+            addAfter(slist, target, v);
+            saveData(slist);
+        } else if (cmd == "F_PUSH_BEFORE") {
+            cout << "Значение, перед которым добавить: ";
+            cin >> target;
+            cout << "Новая строка: ";
+            cin >> v;
+            addBefore(slist, target, v);
+            saveData(slist);
+        } else if (cmd == "F_DEL_HEAD") {
+            delHead(slist);
+            saveData(slist);
+        } else if (cmd == "F_DEL_TAIL") {
+            delTail(slist);
+            saveData(slist);
+        } else if (cmd == "F_DEL_VAL") {
+            cout << "Строка для удаления: ";
+            cin >> v;
+            delByValue(slist, v);
+            saveData(slist);
+        } else if (cmd == "F_GET_VAL") {
+            cout << "Строка для поиска: ";
+            cin >> v;
+            findValue(slist, v);
+        }
+
+        else if (cmd == "L_PUSH_HEAD") {
+            cout << "Строка: ";
+            cin >> v;
+            addHead(dlist, v);
+            saveData(dlist);
+        } else if (cmd == "L_PUSH_TAIL") {
+            cout << "Строка: ";
+            cin >> v;
+            addDTail(dlist, v);
+            saveData(dlist);
+        } else if (cmd == "L_PUSH_AFTER") {
+            cout << "Значение, после которого вставить: ";
+            cin >> target;
+            cout << "Новая строка: ";
+            cin >> v;
+            addAfter(dlist, target, v);
+            saveData(dlist);
+        } else if (cmd == "L_PUSH_BEFORE") {
+            cout << "Значение, перед которым вставить: ";
+            cin >> target;
+            cout << "Новая строка: ";
+            cin >> v;
+            addBefore(dlist, target, v);
+            saveData(dlist);
+        } else if (cmd == "L_DEL_HEAD") {
+            delHead(dlist);
+            saveData(dlist);
+        } else if (cmd == "L_DEL_TAIL") {
+            delTail(dlist);
+            saveData(dlist);
+        } else if (cmd == "L_DEL_VAL") {
+            cout << "Строка для удаления: ";
+            cin >> v;
+            delByVal(dlist, v);
+            saveData(dlist);
+        } else if (cmd == "L_GET_VAL") {
+            cout << "Строка для поиска: ";
+            cin >> v;
+            if(findValue(dlist,v))
+                cout << "Элемент найден\n";
+            else
+                cout << "Элемент не найден\n";
+        }
+
+        else if (cmd == "Q_PUSH") {
+            cout << "Строка: ";
+            cin >> v;
+            push(queue, v);
+            saveData(queue);
+        } else if (cmd == "Q_POP") {
+            cout << "Удален элемент: " << pop(queue) << endl;
+            saveData(queue);
+        } else if (cmd == "Q_GET") {
+            if(!isEmpty(queue))
+                cout << "Первый элемент: \"" << peek(queue) << "\"" << endl;
+            else
+                cout << "Очередь пуста\n";
+        }
+
+        else if (cmd == "S_PUSH") {
+            cout << "Строка: ";
+            cin >> v;
+            push(stack, v);
+            saveData(stack);
+        } else if (cmd == "S_POP") {
+            cout << "Удален элемент: \"" << pop(stack) << "\"" << endl;
+            saveData(stack);
+        } else if (cmd == "S_GET") {
+            if(stack.top)
+                cout << "Верхний элемент: \"" << peek(stack) << "\"" << endl;
+            else
+                cout << "Стек пуст\n";
+        }
+
+        else if (cmd == "T_INSERT") {
+            cout << "Число для вставки: ";
+            cin >> v_int;
+            insertCBT(tree, v_int);
+            saveData(tree);
+        } else if (cmd == "T_SEARCH") {
+            cout << "Число для поиска: ";
+            cin >> v_int;
+            if(searchCBT(tree, v_int)) {
+                cout << "Элемент " << v_int << " найден." << endl;
+            } else {
+                cout << "Элемент " << v_int << " не найден." << endl;
+            }
+        } else if (cmd == "T_DEL") {
+            cout << "Число для удаления: ";
+            cin >> v_int;
+            deleteNodeCBT(tree, v_int);
+            saveData(tree);
+        } else if (cmd == "VISUALIZE") {
+            printTreeCBT(tree);
+        } else if (cmd == "T_ISEMPTY") {
+            if (isEmptyCBT(tree)) {
+                cout << "Дерево пустое." << endl;
+            } else {
+                cout << "Дерево не пустое." << endl;
+            }
+        } else if (cmd == "T_CLEAR") {
+            clearCBT(tree);
+            saveData(tree);
+        }
+        else if (cmd == "T_IS_COMPLETE") {
+            isComplete(tree);
+        }
+
+        else if (cmd == "PRINT") {
+             string type;
+             cout << "Какую структуру напечатать? (M, F, L, Q, S): ";
+             cin >> type;
+             transform(type.begin(), type.end(), type.begin(), ::toupper);
+             if (type == "M") readArray(arr);
+             else if (type == "F") readForward(slist);
+             else if (type == "L") readForward(dlist);
+             else if (type == "Q") print(queue);
+             else if (type == "S") readStack(stack);
+        }
+        else {
+            cout << "Неизвестная команда. Введите HELP для помощи.\n";
         }
     }
 
-cleanup:
     freeArr(arr);
     freeList(slist);
     clearList(dlist);
     clear(queue);
     clearStack(stack);
-    destroy(tree);
+    deleteCBT(tree);
 
+    cout << "Программа завершена." << endl;
     return 0;
 }
